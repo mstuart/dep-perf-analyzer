@@ -1,7 +1,7 @@
 import test from "ava";
 import analyzeDep, { analyzeMultiple, formatReport } from "./index.js";
 
-const MISSING_MODULE_PATTERN = /dep-perf-analyzer-missing-module/;
+const MISSING_MODULE_PATTERN = /dep-perf-analyzer-missing-module/u;
 
 // AnalyzeDep
 
