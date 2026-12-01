@@ -184,20 +184,27 @@ export function analyzeMultiple(packageNames, options = {}) {
 }
 
 export function formatReport(results) {
+  let packageWidth = 30;
+  for (const name of results.keys()) {
+    packageWidth = Math.max(packageWidth, name.length + 1);
+  }
+  const reportWidth = packageWidth + 30;
   const lines = [
     "Package Performance Report",
-    "=".repeat(60),
+    "=".repeat(reportWidth),
     "",
-    padRight("Package", 30) +
+    padRight("Package", packageWidth) +
       padRight("Startup (ms)", 15) +
       padRight("Heap (KB)", 15),
-    "-".repeat(60),
+    "-".repeat(reportWidth),
   ];
 
   for (const [name, result] of results) {
     const startup = result.startupTime.toFixed(2);
     const heap = (result.memoryDelta.heapUsed / 1024).toFixed(1);
-    lines.push(padRight(name, 30) + padRight(startup, 15) + padRight(heap, 15));
+    lines.push(
+      padRight(name, packageWidth) + padRight(startup, 15) + padRight(heap, 15)
+    );
   }
 
   lines.push("");
