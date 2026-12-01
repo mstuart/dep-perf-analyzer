@@ -162,6 +162,26 @@ test("formatReport handles empty results", (t) => {
   t.true(report.includes("Package Performance Report"));
 });
 
+test("formatReport aligns metrics for long package names", (t) => {
+  const longName = "@example/long-package-name-for-reporting";
+  const metrics = {
+    eventLoopBlock: 0,
+    memoryDelta: { heapTotal: 2048, heapUsed: 1024, rss: 4096 },
+    startupTime: 1.25,
+  };
+  const lines = formatReport(
+    new Map([
+      [longName, metrics],
+      ["node:path", metrics],
+    ])
+  ).split("\n");
+  const column = longName.length + 1;
+  t.is(lines[3].indexOf("Startup (ms)"), column);
+  t.is(lines[4].length, column + 30);
+  t.is(lines[5].indexOf("1.25"), column);
+  t.is(lines[6].indexOf("1.25"), column);
+});
+
 // Edge cases
 
 test("analyzeDep rejects a module that cannot be imported", async (t) => {
