@@ -56,7 +56,7 @@ export default function analyzeDep(
 /**
 Analyze multiple packages sequentially.
 
-@param packageNames - Array of package names to analyze.
+@param packageNames - Readonly array of package names to analyze.
 @param options - Configuration options applied to each analysis.
 @returns A map of package names to their analysis results.
 
@@ -71,7 +71,7 @@ for (const [name, result] of results) {
 ```
 */
 export function analyzeMultiple(
-  packageNames: string[],
+  packageNames: readonly string[],
   options?: AnalyzeDepOptions
 ): Promise<Map<string, AnalysisResult>>;
 
@@ -89,4 +89,6 @@ const results = await analyzeMultiple(['node:path', 'node:fs']);
 console.log(formatReport(results));
 ```
 */
-export function formatReport(results: Map<string, AnalysisResult>): string;
+export function formatReport(
+  results: ReadonlyMap<string, AnalysisResult>
+): string;

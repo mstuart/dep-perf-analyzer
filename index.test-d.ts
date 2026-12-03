@@ -28,5 +28,10 @@ expectType<Map<string, AnalysisResult>>(results);
 // FormatReport returns string
 expectType<string>(formatReport(results));
 
+const names = ["node:path", "node:fs"] as const;
+expectType<Promise<Map<string, AnalysisResult>>>(analyzeMultiple(names));
+const readonlyResults: ReadonlyMap<string, AnalysisResult> = results;
+expectType<string>(formatReport(readonlyResults));
+
 // Requires package name
 expectError(analyzeDep());
