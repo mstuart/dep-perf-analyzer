@@ -1,9 +1,6 @@
 import { expectError, expectType } from "tsd";
-import analyzeDep, {
-  type AnalysisResult,
-  analyzeMultiple,
-  formatReport,
-} from "./index.js";
+import type { AnalysisResult } from "./index.js";
+import analyzeDep, { analyzeMultiple, formatReport } from "./index.js";
 
 // AnalyzeDep returns Promise<AnalysisResult>
 expectType<Promise<AnalysisResult>>(analyzeDep("node:path"));
