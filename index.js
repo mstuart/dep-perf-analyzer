@@ -188,22 +188,27 @@ export function formatReport(results) {
   for (const name of results.keys()) {
     packageWidth = Math.max(packageWidth, name.length + 1);
   }
-  const reportWidth = packageWidth + 30;
+  const reportWidth = packageWidth + 45;
   const lines = [
     "Package Performance Report",
     "=".repeat(reportWidth),
     "",
     padRight("Package", packageWidth) +
       padRight("Startup (ms)", 15) +
-      padRight("Heap (KB)", 15),
+      padRight("Heap (KB)", 15) +
+      padRight("Loop (ms)", 15),
     "-".repeat(reportWidth),
   ];
 
   for (const [name, result] of results) {
     const startup = result.startupTime.toFixed(2);
     const heap = (result.memoryDelta.heapUsed / 1024).toFixed(1);
+    const eventLoop = result.eventLoopBlock.toFixed(2);
     lines.push(
-      padRight(name, packageWidth) + padRight(startup, 15) + padRight(heap, 15)
+      padRight(name, packageWidth) +
+        padRight(startup, 15) +
+        padRight(heap, 15) +
+        padRight(eventLoop, 15)
     );
   }
 
