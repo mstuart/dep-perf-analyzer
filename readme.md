@@ -120,7 +120,8 @@ Analyze multiple packages sequentially.
 
 Returns: `string`
 
-Format a results map as a human-readable table.
+Format a results map as a human-readable table with startup time (ms), used
+heap delta (KB), and event loop blocking time (ms).
 
 ## Related
 

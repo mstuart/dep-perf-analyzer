@@ -165,7 +165,7 @@ test("formatReport handles empty results", (t) => {
 test("formatReport aligns metrics for long package names", (t) => {
   const longName = "@example/long-package-name-for-reporting";
   const metrics = {
-    eventLoopBlock: 0,
+    eventLoopBlock: 0.375,
     memoryDelta: { heapTotal: 2048, heapUsed: 1024, rss: 4096 },
     startupTime: 1.25,
   };
@@ -177,9 +177,12 @@ test("formatReport aligns metrics for long package names", (t) => {
   ).split("\n");
   const column = longName.length + 1;
   t.is(lines[3].indexOf("Startup (ms)"), column);
-  t.is(lines[4].length, column + 30);
+  t.is(lines[3].indexOf("Loop (ms)"), column + 30);
+  t.is(lines[4].length, column + 45);
   t.is(lines[5].indexOf("1.25"), column);
   t.is(lines[6].indexOf("1.25"), column);
+  t.is(lines[5].slice(column + 30).trim(), "0.38");
+  t.is(lines[6].slice(column + 30).trim(), "0.38");
 });
 
 // Edge cases
