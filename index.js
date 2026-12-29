@@ -83,7 +83,13 @@ function runWorker(packageName, workerFile) {
 
     child.on("error", reject);
 
-    child.on("close", (code) => {
+    child.on("close", (code, signal) => {
+      if (signal) {
+        const diagnostics = stderr.trim();
+        const message = `Worker terminated by signal ${signal}`;
+        reject(new Error(diagnostics ? `${message}: ${diagnostics}` : message));
+        return;
+      }
       if (code !== 0) {
         reject(new Error(`Worker exited with code ${code}: ${stderr.trim()}`));
         return;
