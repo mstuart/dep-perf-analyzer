@@ -23,3 +23,10 @@ test("completed measurement exits despite a module's live timer", async (t) => {
   );
   t.true(Number.isFinite(result.startupTime));
 });
+
+test("reports the signal when a measurement worker is terminated", async (t) => {
+  const fixture = new URL("./fixtures/terminated.mjs", import.meta.url).href;
+  await t.throwsAsync(() => analyzeDep(fixture, { warmup: false }), {
+    message: "Worker terminated by signal SIGTERM",
+  });
+});
