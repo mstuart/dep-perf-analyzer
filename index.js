@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import process from "node:process";
 
 const workerScript = `
 import {performance} from 'node:perf_hooks';
@@ -60,11 +61,37 @@ function createWorkerFile() {
   return filename;
 }
 
+const stringEntryOptions = new Set([
+  "-e",
+  "--eval",
+  "-p",
+  "--print",
+  "--input-type",
+]);
+
+function getWorkerExecArguments() {
+  const args = [];
+  for (let index = 0; index < process.execArgv.length; index += 1) {
+    const argument = process.execArgv[index];
+    const [option] = argument.split("=", 1);
+    if (stringEntryOptions.has(option)) {
+      // With a separate value, the next entry is part of this option.
+      if (option === argument) {
+        index += 1;
+      }
+    } else {
+      args.push(argument);
+    }
+  }
+  return args;
+}
+
 function runWorker(packageName, workerFile) {
   return new Promise((resolve, reject) => {
     // A dedicated pipe keeps module stdout separate from metrics. Close fires
     // after every stream is drained, so the result is complete before parsing.
     const child = fork(workerFile, [packageName], {
+      execArgv: getWorkerExecArguments(),
       stdio: ["ignore", "pipe", "pipe", "pipe", "ipc"],
     });
 
