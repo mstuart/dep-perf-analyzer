@@ -29,27 +29,23 @@ const result = {
 	eventLoopBlock: 0,
 };
 
-// Measure event loop delay briefly
-const start = performance.now();
+// Measure the excess delay of each timer independently.
+const intervalMs = 1;
 const intervals = [];
-let count = 0;
-const maxCount = 10;
+const sampleCount = 9;
 
 function measure() {
-	const now = performance.now();
-	if (count > 0) {
-		intervals.push(now - start - (count * 1));
-	}
-	count++;
-	if (count < maxCount) {
-		setTimeout(measure, 1);
-	} else {
-		result.eventLoopBlock = intervals.length > 0
-			? intervals.reduce((a, b) => a + b, 0) / intervals.length
-			: 0;
+	const start = performance.now();
+	setTimeout(() => {
+		intervals.push(Math.max(0, performance.now() - start - intervalMs));
+		if (intervals.length < sampleCount) {
+			measure();
+			return;
+		}
+		result.eventLoopBlock = intervals.reduce((a, b) => a + b, 0) / sampleCount;
 		writeSync(3, JSON.stringify(result));
 		process.exit(0);
-	}
+	}, intervalMs);
 }
 
 measure();
@@ -159,8 +155,8 @@ async function runIterations(packageName, workerFile, iterations) {
 
 export default async function analyzeDep(packageName, options = {}) {
   const { iterations = 3, warmup = true } = options;
-  if (!Number.isInteger(iterations) || iterations <= 0) {
-    throw new TypeError("iterations must be a positive integer");
+  if (!Number.isSafeInteger(iterations) || iterations <= 0) {
+    throw new TypeError("iterations must be a positive safe integer");
   }
 
   const packageSpecifier = import.meta.resolve(packageName);
@@ -207,9 +203,9 @@ async function analyzeSequentially(packageNames, options, index, results) {
 
 export function analyzeMultiple(packageNames, options = {}) {
   const { iterations = 3 } = options;
-  if (!Number.isInteger(iterations) || iterations <= 0) {
+  if (!Number.isSafeInteger(iterations) || iterations <= 0) {
     return Promise.reject(
-      new TypeError("iterations must be a positive integer")
+      new TypeError("iterations must be a positive safe integer")
     );
   }
 
