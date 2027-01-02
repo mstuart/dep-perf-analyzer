@@ -9,7 +9,7 @@ export interface MemoryDelta {
 }
 
 export interface AnalysisResult {
-  /** Median event loop blocking time in milliseconds. */
+  /** Median across iterations of the average excess timer delay in milliseconds. */
   readonly eventLoopBlock: number;
 
   /** Memory usage delta from before to after import. */
@@ -20,7 +20,7 @@ export interface AnalysisResult {
 
 export interface AnalyzeDepOptions {
   /**
-	Number of measurement iterations to run.
+	Number of measurement iterations to run. Must be a positive safe integer.
 	@default 3
 	*/
   readonly iterations?: number;

@@ -116,7 +116,7 @@ test("analyzeMultiple with empty array returns empty Map", async (t) => {
 
 test("analyzeMultiple rejects invalid iterations for empty input", async (t) => {
   await t.throwsAsync(() => analyzeMultiple([], { iterations: 0 }), {
-    message: "iterations must be a positive integer",
+    message: "iterations must be a positive safe integer",
   });
 });
 
@@ -201,7 +201,7 @@ test("analyzeDep rejects a module that cannot be imported", async (t) => {
 test("analyzeDep rejects non-positive iteration counts", async (t) => {
   await t.throwsAsync(
     () => analyzeDep("node:path", { iterations: 0, warmup: false }),
-    { message: "iterations must be a positive integer" }
+    { message: "iterations must be a positive safe integer" }
   );
 });
 

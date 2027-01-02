@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import process from "node:process";
 import { promisify } from "node:util";
 import test from "ava";
-import analyzeDep from "./index.js";
+import analyzeDep, { analyzeMultiple } from "./index.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -51,5 +51,22 @@ test("reports the signal when a measurement worker is terminated", async (t) => 
   const fixture = new URL("./fixtures/terminated.mjs", import.meta.url).href;
   await t.throwsAsync(() => analyzeDep(fixture, { warmup: false }), {
     message: "Worker terminated by signal SIGTERM",
+  });
+});
+
+test("counts a timer delay only on the interval where it occurred", async (t) => {
+  const fixture = new URL("./fixtures/timer-delay.mjs", import.meta.url).href;
+  const result = await analyzeDep(fixture, { iterations: 1, warmup: false });
+  t.is(result.eventLoopBlock, 1);
+});
+
+test("rejects unsafe iteration counts before importing dependencies", async (t) => {
+  const fixture = new URL("./fixtures/terminated.mjs", import.meta.url).href;
+  const options = { iterations: 2 ** 54, warmup: false };
+  await t.throwsAsync(() => analyzeDep(fixture, options), {
+    instanceOf: TypeError,
+  });
+  await t.throwsAsync(() => analyzeMultiple([], options), {
+    instanceOf: TypeError,
   });
 });

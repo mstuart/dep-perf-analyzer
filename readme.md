@@ -89,7 +89,7 @@ Type: `object`
 Type: `number`\
 Default: `3`
 
-Number of measurement iterations. Median values are used for stability.
+Number of measurement iterations. Must be a positive safe integer. Median values are used for stability.
 
 ##### warmup
 
@@ -108,7 +108,7 @@ Module stdout is separate from the measurement result.
 - `memoryDelta.rss` — RSS delta in bytes
 - `memoryDelta.heapUsed` — Used heap delta in bytes
 - `memoryDelta.heapTotal` — Total heap delta in bytes
-- `eventLoopBlock` — Median event loop blocking time in milliseconds
+- `eventLoopBlock` — Median across iterations of the average excess timer delay in milliseconds
 
 ### `analyzeMultiple(packageNames, options?)`
 
